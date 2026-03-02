@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermosa Ultimate | Shantel's World</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff007f;
+            --purple: #7a00ff;
+            --cyan: #00f2ff;
+            --dark: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            background-color: var(--dark);
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Animated Starfield Background */
+        #canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #050505 100%);
+        }
+
+        /* Navigation Header */
+        .nav-header {
+            position: absolute;
+            top: 25px; width: 90%; max-width: 600px;
+            display: flex; justify-content: space-between; z-index: 100;
+        }
+
+        .nav-btn {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            font-weight: bold;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+        }
+
+        .nav-btn:hover { background: var(--pink); box-shadow: 0 0 20px var(--pink); }
+
+        /* Main Container */
+        .container {
+            width: 90%; max-width: 500px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            border-radius: 40px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            text-align: center;
+            position: relative;
+        }
+
+        .screen { display: none; animation: slideUp 0.6s forwards; }
+        .active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 { font-family: 'Syncopate', sans-serif; font-size: 1.5rem; margin-bottom: 20px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+
+        /* Games & Interaction */
+        .game-zone {
+            background: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px dashed rgba(255,255,255,0.2);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 16px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, var(--purple), var(--pink));
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .action-btn:active { transform: scale(0.95); }
+
+        /* Stress Ball Game */
+        #stress-ball {
+            width: 80px; height: 80px;
+            background: radial-gradient(circle at 30% 30%, var(--pink), #440022);
+            border-radius: 50%;
+            margin: 20px auto;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 0, 127, 0.4);
+        }
+
+        #stress-counter { font-size: 0.8rem; color: var(--cyan); }
+
+        /* Custom Quiz styling */
+        .quiz-box input {
+            width: 100%; padding: 15px; border-radius: 15px; border: 1px solid var(--cyan);
+            background: transparent; color: white; text-align: center; margin-bottom: 15px;
+        }
+
+        #output { margin-top: 20px; font-weight: bold; font-size: 1.1rem; color: var(--gold); min-height: 60px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="nav-header">
+        <button class="nav-btn" onclick="prevScreen()">PREV</button>
+        <button class="nav-btn" onclick="nextScreen()">NEXT</button>
+    </div>
+
+    <div class="container">
+        <div id="screen1" class="screen active">
+            <h2 style="font-size: 0.8rem; letter-spacing: 5px; color: var(--pink);">SYSTEM ONLINE</h2>
+            <h1>HERMOSA OS 2.0</h1>
+            <p style="opacity: 0.7;">Welcome, Shantel. Tuesday is approaching. Leveling up your mood in 3... 2... 1...</p>
+            <button class="action-btn" onclick="nextScreen()">Enter My World</button>
+        </div>
+
+        <div id="screen2" class="screen">
+            <h1>Identity Check</h1>
+            <p>If you aren't the girl who started talking to me via Instagram Reels, access will be denied.</p>
+            <div class="game-zone quiz-box">
+                <input type="text" id="ans" placeholder="How did we start talking?">
+                <button class="action-btn" onclick="verify()">Verify Me</button>
+            </div>
+            <div id="verify-msg"></div>
+        </div>
+
+        <div id="screen3" class="screen">
+            <h1>Stress Squasher</h1>
+            <p>Tap the ball to destroy your Monday/School stress!</p>
+            <div id="stress-ball" onclick="squash()"></div>
+            <p id="stress-counter">Stress Level: 100%</p>
+            <div id="game-output"></div>
+        </div>
+
+        <div id="screen4" class="screen">
+            <h1>The Sanctuary</h1>
+            <div class="game-zone">
+                <button class="action-btn" style="background: #222;" onclick="dailyJoke()">Random Flirty Joke</button>
+                <button class="action-btn" style="background: #222;" onclick="dailyTruth()">Hard Truths</button>
+                <button class="action-btn" onclick="survival()">Tuesday Survival Kit</button>
+            </div>
+            <div id="output">Click a button for a vibe...</div>
+        </div>
+    </div>
+
+    <script>
+        // Screen Logic
+        let current = 1;
+        function nextScreen() { if(current < 4) showScreen(current + 1); }
+        function prevScreen() { if(current > 1) showScreen(current - 1); }
+        function showScreen(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen'+n).classList.add('active');
+            current = n;
+        }
+
+        // Identity Logic
+        function verify() {
+            let val = document.getElementById('ans').value.toLowerCase();
+            let msg = document.getElementById('verify-msg');
+            if(val.includes('reel') || val.includes('instagram')) {
+                msg.innerHTML = "Access Granted. Welcome back, beautiful.";
+                setTimeout(() => nextScreen(), 1500);
+            } else {
+                msg.innerHTML = "Incorrect. Only the real Shantel knows our 'Reel' history.";
+            }
+        }
+
+        // Stress Ball Game
+        let stress = 100;
+        function squash() {
+            stress -= 5;
+            document.getElementById('stress-ball').style.transform = "scale(0.8)";
+            setTimeout(() => document.getElementById('stress
